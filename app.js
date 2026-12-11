@@ -22,7 +22,7 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 
 // ---------- State ----------
 const DEFAULTS = {
-  settings: { usdaKey: "DEMO_KEY", targets: { kcal: 2200, protein: 150, carbs: 220, fat: 75 } },
+  settings: { usdaKey: "DEMO_KEY", targets: { kcal: 2200, protein: 150, carbs: 220, fat: 75, fiber: 30 } },
   log: {},
   recents: [],
   favorites: [],
@@ -129,10 +129,12 @@ function render() {
   ring.style.strokeDashoffset = String(C * (1 - frac));
   ring.classList.toggle("over", left < 0);
 
-  $("#macroBars").innerHTML = [["protein", "Protein", "--protein"], ["carbs", "Carbs", "--carbs"], ["fat", "Fat", "--fat"]]
+  // Fiber is a minimum to reach rather than a limit, so reaching it gets a check mark.
+  $("#macroBars").innerHTML = [["protein", "Protein", "--protein"], ["carbs", "Carbs", "--carbs"], ["fat", "Fat", "--fat"], ["fiber", "Fiber", "--fiber"]]
     .map(([k, label, color]) => {
       const pct = T[k] ? Math.min(100, (tot[k] / T[k]) * 100) : 0;
-      return `<div class="macro"><b>${label}</b><div class="bar"><i style="width:${pct}%;background:var(${color})"></i></div><span class="val">${r0(tot[k])} / ${r0(T[k])} g</span></div>`;
+      const done = k === "fiber" && T[k] && tot[k] >= T[k] ? ` <span class="met" aria-label="goal reached">&#10003;</span>` : "";
+      return `<div class="macro"><b>${label}</b><div class="bar"><i style="width:${pct}%;background:var(${color})"></i></div><span class="val">${r0(tot[k])} / ${r0(T[k])} g${done}</span></div>`;
     }).join("");
 
   $("#meals").innerHTML = MEALS.map((meal) => {
@@ -1482,11 +1484,23 @@ $("#splitPresets").addEventListener("click", (e) => {
   renderSplit();
 });
 
+// Common guideline: about 14 g of fiber per 1000 kcal eaten.
+const fiberGuide = () => Math.round(((parseFloat($("#tKcal").value) || 0) * 14) / 1000);
+function renderFiberHint() {
+  const g = fiberGuide();
+  $("#fiberHint").innerHTML = g ? `A common guideline is 14 g per 1000 kcal: <b>${g} g</b> for your calories. <button type="button" class="link-btn" id="useFiberGuide">Use ${g} g</button>` : "";
+}
+$("#tKcal").addEventListener("input", renderFiberHint);
+$("#fiberHint").addEventListener("click", (e) => {
+  if (e.target.id === "useFiberGuide") $("#tFiber").value = fiberGuide();
+});
 function openSettings() {
   const T = S.settings.targets;
   $("#tKcal").value = T.kcal;
   split = splitFromTargets(T);
   renderSplit();
+  $("#tFiber").value = T.fiber ?? 30;
+  renderFiberHint();
   renderContainers();
   $("#sUsda").value = S.settings.usdaKey;
   openSheet("#settingsSheet");
@@ -1503,6 +1517,7 @@ $("#settingsForm").addEventListener("submit", (e) => {
   S.settings.targets = {
     kcal, split: { ...split },
     protein: macroGrams(kcal, "protein"), carbs: macroGrams(kcal, "carbs"), fat: macroGrams(kcal, "fat"),
+    fiber: Math.max(0, Math.round(parseFloat($("#tFiber").value) || 0)),
   };
   S.settings.usdaKey = $("#sUsda").value.trim() || "DEMO_KEY";
   save();
