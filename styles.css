@@ -11,6 +11,7 @@
   --protein: #3569c9;
   --carbs: #c98a12;
   --fat: #b8406f;
+  --fiber: #5d8a2b;
   --danger: #b3362b;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -21,10 +22,11 @@
   :root:not([data-theme="light"]) {
     --bg: #111a17; --surface: #18231f; --surface-2: #22302b; --ink: #e7efeb; --muted: #95a59e;
     --line: #2c3b35; --accent: #3fbf96; --accent-ink: #062018; --protein: #7aa2f0; --carbs: #e6b54a;
-    --fat: #e07ba3; --danger: #ef7b70; color-scheme: dark;
+    --fat: #e07ba3; --fiber: #9ccc65; --danger: #ef7b70; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
+  --fiber: #9ccc65;
   --bg: #111a17; --surface: #18231f; --surface-2: #22302b; --ink: #e7efeb; --muted: #95a59e;
   --line: #2c3b35; --accent: #3fbf96; --accent-ink: #062018; --protein: #7aa2f0; --carbs: #e6b54a;
   --fat: #e07ba3; --danger: #ef7b70; color-scheme: dark;
@@ -81,6 +83,8 @@ img { max-width: 100%; }
 .macro { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
 .macro b { font-weight: 600; }
 .macro .val { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.macro .met { color: var(--fiber); font-weight: 700; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .bar { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 99px; }
 
